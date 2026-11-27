@@ -1,0 +1,43 @@
+fullnameOverride: "art"
+
+application:
+  reloader: true
+  probes:
+    readinessProbe:
+      httpGet:
+        path: /index.html
+        port: http
+      initialDelaySeconds: 5
+      periodSeconds: 15
+    livenessProbe:
+      httpGet:
+        path: /index.html
+        port: http
+      initialDelaySeconds: 5
+      periodSeconds: 15
+      timeoutSeconds: 5
+  resources: 
+    limits:
+      cpu: 200m
+      memory: 400Mi
+    requests:
+      cpu: 100m
+      memory: 200Mi
+service:
+  type: NodePort
+  name: "proxy"
+  nodePort: 32002
+ingress:
+  enabled: true
+  className: "nginx"                       # то, что показывает kubectl get ingressclass
+  annotations:
+    cert-manager.io/cluster-issuer: monitoring-issuer   # только если cert-manager и issuer есть
+  hosts:
+    - host: "application.kryukov.local"
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - hosts:
+        - application.kryukov.local
+      secretName: art-tls
